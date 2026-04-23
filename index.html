@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Study Planner Pro</title>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f4f4f4;
+    text-align: center;
+    transition: 0.3s;
+}
+
+/* 🌙 Dark Mode Styling */
+.dark {
+    background: #121212;
+    color: #ffffff;
+}
+
+.dark h1 {
+    color: #00ffcc;
+}
+
+.dark p {
+    color: #dddddd;
+}
+
+.dark li {
+    background: #2a2a2a;
+    color: #ffffff;
+}
+
+.dark .container {
+    background: #1e1e1e;
+}
+
+.dark #time {
+    color: #ffcc00;
+    font-weight: bold;
+}
+
+.container {
+    width: 400px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    margin-top: 50px;
+    border-radius: 10px;
+}
+
+li {
+    list-style: none;
+    padding: 10px;
+    background: #eee;
+    margin-top: 5px;
+    cursor: pointer;
+}
+
+.completed {
+    text-decoration: line-through;
+    background: lightgreen;
+}
+
+button {
+    padding: 8px;
+    margin: 5px;
+    cursor: pointer;
+}
+
+.timer {
+    margin-top: 20px;
+    font-size: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>📚 Smart Study Planner Pro</h1>
+
+    <input type="text" id="taskInput" placeholder="Enter task">
+    <button id="addTask">Add</button>
+    <button id="toggleDark">🌙 Dark Mode</button>
+
+    <ul id="taskList"></ul>
+
+    <p>Progress: <span id="progress">0%</span></p>
+    <p id="suggestion">Start adding tasks</p>
+
+    <div class="timer">
+        ⏱️ Timer: <span id="time">25:00</span><br>
+        <button id="startTimer">Start</button>
+        <button id="stopTimer">Stop ⛔</button>
+        <button id="resetTimer">Reset</button>
+    </div>
+</div>
+
+<script>
+$(document).ready(function () {
+
+    let total = 0, done = 0;
+
+    // Load saved tasks
+    if (localStorage.getItem("tasks")) {
+        $("#taskList").html(localStorage.getItem("tasks"));
+        total = $("#taskList li").length;
+        done = $(".completed").length;
+        updateProgress();
+    }
+
+    $("#addTask").click(function () {
+        let task = $("#taskInput").val();
+        if (task == "") return;
+
+        total++;
+
+        $("#taskList").append("<li>" + task + " ❌</li>");
+        $("#taskInput").val("");
+
+        saveData();
+        updateSuggestion();
+    });
+
+    $("#taskList").on("click", "li", function () {
+        $(this).toggleClass("completed");
+
+        done = $(".completed").length;
+
+        updateProgress();
+        updateSuggestion();
+        saveData();
+    });
+
+    function updateProgress() {
+        let percent = total == 0 ? 0 : Math.round((done / total) * 100);
+        $("#progress").text(percent + "%");
+    }
+
+    function updateSuggestion() {
+        if (total == 0) {
+            $("#suggestion").text("Start planning!");
+        } else if (total > 5) {
+            $("#suggestion").text("Too many tasks!");
+        } else if (done == total) {
+            $("#suggestion").text("All tasks done 🎉");
+        } else if (done < total / 2) {
+            $("#suggestion").text("Stay focused 💪");
+        } else {
+            $("#suggestion").text("Good progress 👍");
+        }
+    }
+
+    function saveData() {
+        localStorage.setItem("tasks", $("#taskList").html());
+    }
+
+    // 🌙 Dark Mode
+    $("#toggleDark").click(function () {
+        $("body").toggleClass("dark");
+    });
+
+    // ⏱️ Timer
+    let time = 1500;
+    let interval;
+
+    $("#startTimer").click(function () {
+        clearInterval(interval);
+        interval = setInterval(function () {
+            let min = Math.floor(time / 60);
+            let sec = time % 60;
+
+            if (sec < 10) sec = "0" + sec;
+
+            $("#time").text(min + ":" + sec);
+
+            time--;
+
+            if (time < 0) {
+                clearInterval(interval);
+                alert("Time's up!");
+            }
+        }, 1000);
+    });
+
+    // ⛔ Stop Button
+    $("#stopTimer").click(function () {
+        clearInterval(interval);
+    });
+
+    // 🔄 Reset Button
+    $("#resetTimer").click(function () {
+        time = 1500;
+        $("#time").text("25:00");
+        clearInterval(interval);
+    });
+
+});
+</script>
+
+</body>
+</html>
